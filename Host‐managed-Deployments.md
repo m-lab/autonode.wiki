@@ -68,7 +68,6 @@ file](https://github.com/m-lab/autonode/blob/main/examples/env). The file is
 fairly well commented, but here is an outline of the variables and what sort of
 values they should have:
 
-* **ORGANIZATION**: an alphanumeric name that M-Lab assigns to you.
 * **API_KEY**: the API key that M-Lab provides you after you register.
 * **IATA**: the 3-character [IATA
   code](https://www.iata.org/en/publications/directories/code-search/) of the
@@ -84,6 +83,7 @@ values they should have:
   decreasing the traffic load as necessary.
 * **INTERFACE_NAME**: the NDT server needs to know the name of the primary network
   interface on the machine (e.g., eth0, enp114s0, etc.)
+* **UPLINK**: the speed of the machine's connection to the Internet. 
 * **INTERFACE_MAXRATE**: when the bitrate on the interface exceeds this value the
   NDT server will start refusing connections. This is because we never want the
   uplink to become saturated, causing the network bottleneck of a test to become
