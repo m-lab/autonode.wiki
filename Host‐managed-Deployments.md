@@ -68,6 +68,7 @@ file](https://github.com/m-lab/autonode/blob/main/examples/env). The file is
 fairly well commented, but here is an outline of the variables and what sort of
 values they should have:
 
+* **ORGANIZATION**: the organization name assigned to you by M-Lab after you register.
 * **API_KEY**: the API key that M-Lab provides you after you register.
 * **IATA**: the 3-character [IATA
   code](https://www.iata.org/en/publications/directories/code-search/) of the
