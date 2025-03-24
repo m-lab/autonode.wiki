@@ -2,11 +2,7 @@ Welcome to the autonode wiki!
 # autonode
 
 ## Basic operation
-![Register and Measure](https://github.com/m-lab/autonode/blob/main/static/autonode-register-and-measure.svg)
-
-<img width="872" alt="autonode-register-and-measure" src="https://github.com/user-attachments/assets/ac10c0c6-6097-497b-8761-723692fdb5ae" />
-
-![autonode-register-and-measure](https://github.com/user-attachments/assets/d122e56a-3bba-42b2-a44a-51a4055eb045)
+![Register & Measure](https://github.com/user-attachments/assets/d122e56a-3bba-42b2-a44a-51a4055eb045)
 
 Once the machine is up and running, these operations will be performed automatically:
 
