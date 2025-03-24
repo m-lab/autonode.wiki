@@ -49,22 +49,23 @@ The machine can be behind a firewall, but must have these ports open:
 
 ### Deploying the software
 
-The first step is cloning this repository to the machine. It doesn't matter
+The first step is cloning this repository to the machine, and changing into the examples/ directory. It doesn't matter
 where on the machine the repository is located:
 
 ```shell
 git clone https://github.com/m-lab/autonode
+cd autonode/examples
 ```
 
 The software services run in Docker containers, which are deployed using Docker
 Compose. This, of course, implies that the machine must have [Docker
-installed](https://docs.docker.com/engine/install/). This repository contains
+installed](https://docs.docker.com/engine/install/). The *examples* directory contains
 [the Docker Compose configuration
-file](https://github.com/m-lab/autonode/blob/main/examples/ndt-fullstack.yml).
+file](https://github.com/m-lab/autonode/blob/main/examples/ndt-fullstack.yml), which is named *ndt-fullstack.yml*.
 
 The Docker Compose file should *not* be modified. Any required, user-configurable
 settings should be set in [the environment variable
-file](https://github.com/m-lab/autonode/blob/main/examples/env). The file is
+file](https://github.com/m-lab/autonode/blob/main/examples/env), named simply *env*. The *env* file is
 fairly well commented, but here is an outline of the variables and what sort of
 values they should have:
 
