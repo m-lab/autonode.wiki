@@ -53,7 +53,7 @@ The first step is cloning this repository to the machine. It doesn't matter
 where on the machine the repository is located:
 
 ```shell
-git clone github.com/m-lab/autonode
+git clone https://github.com/m-lab/autonode
 ```
 
 The software services run in Docker containers, which are deployed using Docker
