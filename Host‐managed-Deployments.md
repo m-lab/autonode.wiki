@@ -13,7 +13,7 @@ Once the machine is up and running, these operations will be performed automatic
 5. NDT measurements are archived
 6. NDT measurements are published to BigQuery
 
-## Setting up an host-managed autonode
+## Setting up an host-managed server
 
 "Autonode" is the term M-Lab gives to host-managed nodes, because once the
 organization registers with M-Lab and gets an API key, the software services
