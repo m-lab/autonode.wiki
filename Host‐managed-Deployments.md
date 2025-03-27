@@ -111,10 +111,10 @@ docker compose --profile ndt --env-file env up -d
 If there were no errors, then your machine should start receiving production
 M-Lab tests within less than a minute.
 
-## Test traffic
+## Test volume and probability
 It is important to note that your M-Lab node may receive traffic from many networks, not just your own. The M-Lab Locate Service, which all clients query to get a list of servers to test against, will generally direct clients to the geographically closest server. This is true for your own users, as well as users on other networks. If your server is the only M-Lab server for a large region, depending on various factors it may attract a significant amount of test traffic.
 
-The *PROBABILITY* environment variable is designed to allow you to modify how often the Locate Service directs traffic to your server. It is important to note that the probability will apply to your our network users as well. 
+The *PROBABILITY* environment variable is designed to allow you to modify how often the Locate Service directs traffic to your server. This can help you reduce the load on your server and network. However, it is **important to note** that the probability will apply to your our network users as well.
 
 ## Host names
 
