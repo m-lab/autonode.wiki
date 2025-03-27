@@ -49,23 +49,22 @@ The machine can be behind a firewall, but must have these ports open:
 
 ### Deploying the software
 
-The first step is cloning this repository to the machine, and changing into the examples/ directory. It doesn't matter
-where on the machine the repository is located:
+The first step is cloning this repository to the machine. It doesn't matter where on the machine the repository is located:
 
 ```shell
 git clone https://github.com/m-lab/autonode
-cd autonode/examples
+cd autonode
 ```
 
 The software services run in Docker containers, which are deployed using Docker
 Compose. This, of course, implies that the machine must have [Docker
-installed](https://docs.docker.com/engine/install/). The *examples* directory contains
+installed](https://docs.docker.com/engine/install/). The root of the repository contains
 [the Docker Compose configuration
-file](https://github.com/m-lab/autonode/blob/main/examples/ndt-fullstack.yml), which is named *ndt-fullstack.yml*.
+file](https://github.com/m-lab/autonode/blob/main/docker-compose.yml), which is named *docker-compose.yml*.
 
 The Docker Compose file should *not* be modified. Any required, user-configurable
 settings should be set in [the environment variable
-file](https://github.com/m-lab/autonode/blob/main/examples/env), named simply *env*. The *env* file is
+file](https://github.com/m-lab/autonode/blob/main/env), named simply *env*. The *env* file is
 fairly well commented, but here is an outline of the variables and what sort of
 values they should have:
 
@@ -103,10 +102,10 @@ file, these steps should be performed:
 sudo modprobe tcp_bbr
 
 # Verify environment and credentials are working, then manually shutdown with ctrl-C.
-docker compose --profile check-config --env-file env --file ndt-fullstack.yml up
+docker compose --profile check-config --env-file env up
 
 # Start the ndt service in background. This will restart automatically on reboot.
-docker compose --profile ndt --env-file env --file ndt-fullstack.yml up -d
+docker compose --profile ndt --env-file env up -d
 ```
 
 If there were no errors, then your machine should start receiving production
