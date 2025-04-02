@@ -15,6 +15,8 @@ M-Lab will review your submission and decided whether you qualify to become an
 M-Lab site host. If you do, M-Lab will provide you with an API key and other
 necessary information.
 
+If a host-managed deployment does not appear to be the best way for your organization to contribute to M-Lab, consider [other options](https://www.measurementlab.net/contribute/#host-or-sponsor-an-m-lab-measurement-site).
+
 ## Setting up the machine
 
 The machine can be either physical or virtual, but must run some distribution of
