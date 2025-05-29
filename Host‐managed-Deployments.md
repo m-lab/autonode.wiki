@@ -4,21 +4,21 @@
 
 The first step in becoming an M-Lab site host is to [register your organization](https://docs.google.com/forms/d/e/1FAIpQLSejtmZJrW8BPuuhjG4FlGm0fFmN3cW6onvLsCxkd3UnECVd9Q/viewform?usp=dialog), which includes agreeing to [M-Lab’s Acceptable Use Policy](https://www.measurementlab.net/aup/), [Privacy Policy](https://www.measurementlab.net/privacy/), and the Technical Requirements listed below.
 
-The technical questions on the form are used to help us prioritize deployment and capacity balance our fleet.  They do not seed the deployment process.
+The technical questions on the registration form are used to help us prioritize deployments and capacity balance our fleet.  M-Lab does not use this information to configure your servers.
 
-M-Lab will review your submission and decided whether you qualify to become an M-Lab site host.  Under some circumstances we may suggest drafting a Memorandum of Understanding (MOU), for example if your contribute more than 10 servers or are exceptional in some other way.   Once you qualify, M-Lab will provide you with an API key and other necessary information.
+M-Lab will review your submission and confirm that you qualify to become an M-Lab site host.  Under some circumstances we may suggest drafting a Memorandum of Understanding (MoU) if, for example, you contribute more than 10 servers or are exceptional in some other way.   Once you qualify, M-Lab will provide you with an API key and other information necessary to build and configure measurement servers.
 
 If a host-managed deployment does not appear to be the best way for your organization to contribute to M-Lab, consider [other options](https://www.measurementlab.net/contribute/).
 
 ## Serving Requirements
 In order to maintain the highest data quality we require all measurement servers to:
-- have at least four 2 GHz CPUs with 4 GB RAM (Intel class).  More is better, especially at a busy site.
-- They can be either physical or virtual systems but should not have significant shared workloads on the underlying hardware.
-- Must run some reasonably up-to-date version of Linux that supports tcp_bbr and docker.
+- Have at least four 2 GHz CPUs with 4GB RAM (Intel class).  More is better, especially at a busy site.
+- They can be either physical or virtual machines but should not have significant shared workloads on the underlying hardware.
+- Must run some reasonably up-to-date version of Linux that supports the tcp_bbr kernel module and Docker.
     * At this time we are not aware of any restrictions on distro 
-    * M-Lab has been tested with Ubuntu and Debian.
-- One IPv4 and one IPv6 address.  The IPv6 address can be waived in  rare regions where where IPv6 is not adequately deployed.
-- A 10 GB/s uplink, unless the local infrastructure does not generally support it, in which case the uplink should be at least twice as fast as readily available consumer grade connections or 1 Gb/s, which ever is faster.  (If there are 1 GB/S consumer grade connections, the server should have at least 2 Gb/s.)
+    * M-Lab has tested with Ubuntu and Debian.
+- One IPv4 and one IPv6 address.  The IPv6 address can be waived in  rare regions where IPv6 is not adequately deployed.
+- A 10 GB/s uplink, unless the local infrastructure does not generally support it, in which case the uplink should be at least twice as fast as readily available consumer grade connections or 1 Gb/s, whichever is faster.  (e.g. if there are 1 Gb/s consumer grade connections, the server should have at least 2 Gb/s.)
 - The server can be behind a firewall, but must have the following ports open:
   - 80 (unecrypted NDT tests)
   - 443 (encrypted NDT tests)
@@ -27,12 +27,12 @@ In order to maintain the highest data quality we require all measurement servers
 ## Operational Requirements
 In order to assure the ongoing data quality we require all host organizations to:
 - Keep their contact information at M-Lab up-to-date.
-- Maintain email subscriptions to host-managed@, the host management list.
+- Monitor email from host-managed@measurementlab.net, the host management list.
 - Respond to email requests from the M-Lab team.
-- Keep the operating system up-to-date by applying updates as needed.
-- Keep M-Lab software up-to-date by re-installing it as requested.  We are consider automating this process, but the manual process provides an additional level of security.
-- Provide their own server health monitors and alarms
-- Monitor traffic volumes and servers loads, and adjust the serving probability as necessary.
+- Keep the operating system up-to-date by applying system updates as needed.
+- Keep M-Lab software up-to-date by reinstalling it as requested.  (We are planning to further automate this process).
+- Provide their own server health monitors and alerts.
+- Monitor traffic volumes and server loads, and adjust the serving probability as necessary.
 
 ## Deploying the software
 
@@ -73,7 +73,7 @@ values they should have:
 * **INTERFACE_NAME**: the NDT server needs to know the name of the primary network
   interface on the machine (e.g., eth0, enp114s0, etc.)
 * **UPLINK**: the speed of the machine's connection to the Internet. 
-* **INTERFACE_MAXRATE**: when the bitrate on the interface exceeds this value the NDT server will start refusing some connections.  INTERFACE_MAXRATE is intended to limit the load during flash crowds to prevent the server from saturating its own uplink which would result in inaccurate measurements of the rest of the path.  In the absense of other nearby network bottlenecks the recommended value is 70% of the uplink capacity.   You may set it lower, for example to limit serving costs, but if you do so, please adjust the probability down to avoid sending needless error to users.
+* **INTERFACE_MAXRATE**: when the bitrate on the interface exceeds this value the NDT server will start refusing connections.  INTERFACE_MAXRATE is intended to limit the load during flash crowds to prevent the server from saturating its own uplink which would result in inaccurate measurements of other portions of the path.  In the absence of other nearby network bottlenecks the recommended value is 70% of the uplink capacity.   You may set it lower, for example to limit serving costs, but if you do so, please adjust the probability down to avoid sending unnecessary errors to users.
 
 * **IPV4**: the public IPv4 address of the primary network interface.
 * **IPV6**: the public IPv6 address of the primary network interface.
@@ -86,10 +86,10 @@ file, these steps should be performed:
 # Recommended: add "tcp_bbr" to /etc/modules so that it gets loaded on each reboot.
 sudo modprobe tcp_bbr
 
-# Verify environment and credentials are working, then manually shutdown with ctrl-C.
+# Verify the environment and credentials are working, then manually shutdown with ctrl-C.
 docker compose --profile check-config --env-file env up
 
-# Start the ndt service in background. This will restart automatically on reboot.
+# Start the ndt service in the background. This will restart automatically on reboot.
 docker compose --profile ndt --env-file env up -d
 ```
 
@@ -100,7 +100,7 @@ M-Lab tests within less than a minute.
 It is important to note that your M-Lab node will receive traffic from many networks, not just your own. The M-Lab [Locate Service](https://github.com/m-lab/locate), which all clients query to get a list of servers to test against, will generally direct clients to the geographically closest server. This is true for your own users, as well as users on other networks. If your server is the only M-Lab server for a large region, depending on various factors it may attract a significant amount of test traffic.
 
 The *PROBABILITY* environment variable is designed to allow you to modify how often the Locate Service directs traffic to your server. This can help you reduce the load on your server and network. However, it is **important to note** that the probability will apply to your own network users as well.
-M-Lab explicitly does not use topology or measurements (e.g. RTT) to select servers.
+M-Lab explicitly does not use network topology or measurements (e.g. RTT) to select servers.
 
 Once you have modified the value of the *PROBABILITY* variable in the env file (or any other parameter), you will need to stop and restart all Docker containers:
 
@@ -142,7 +142,7 @@ M-Lab will collect metrics from the various services that are running on your ma
 * [traceroute-caller](https://github.com/m-lab/traceroute-caller): http://<hostname/ip>:9994/metrics
 * [node_exporter](https://github.com/prometheus/node_exporter): http://<hostname/ip>:9995/metrics
 
-Of those metrics, you are probably only interested in those from ndt-server and node_exporter. The main metric from ndt-server that you may be interested in is _ndt7_client_test_results_total_, which allows you calculate test rates on your server using [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/). For example, the following PromQL query would tell you how many tests your machine is serving per minute:
+Of those metrics, you are probably only interested in those from ndt-server and node_exporter. The main metric from ndt-server that you may be interested in is _ndt7_client_test_results_total_, which allows you to calculate test rates on your server using [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/). For example, the following PromQL query would tell you how many tests your machine is serving per minute:
 
 ```
 60 * sum(rate(ndt7_client_test_results_total{result!="error-without-rate"}[5m]))
