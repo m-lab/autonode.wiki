@@ -17,7 +17,7 @@ In order to maintain the highest data quality we require all measurement servers
 - Must run some reasonably up-to-date version of Linux that supports the tcp_bbr kernel module and Docker.
     * At this time we are not aware of any restrictions on distro 
     * M-Lab has tested with Ubuntu and Debian.
-- One IPv4 and one IPv6 address.  The IPv6 address can be waived in  rare regions where IPv6 is not adequately deployed.
+- One static IPv4 and one static IPv6 address.  The IPv6 address can be waived in  rare regions where IPv6 is not adequately deployed.
 - A 10 GB/s uplink, unless the local infrastructure does not generally support it, in which case the uplink should be at least twice as fast as readily available consumer grade connections or 1 Gb/s, whichever is faster.  (e.g. if there are 1 Gb/s consumer grade connections, the server should have at least 2 Gb/s.)
 - The server can be behind a firewall, but must have the following ports open:
   - 80 (unecrypted NDT tests)
