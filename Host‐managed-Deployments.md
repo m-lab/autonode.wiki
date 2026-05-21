@@ -10,6 +10,7 @@ If a host-managed deployment does not appear to be the best way for your organiz
 
 ## Serving Requirements
 In order to maintain the highest data quality we require all measurement servers to:
+- Have at least 50 GB of disk space; 100 GB or more is recommended. Under normal operation, measurement data is uploaded to M-Lab's archive and removed from the local disk. If the upload is interrupted for any reason, however, data will accumulate until the connection is restored. Based on data from existing deployments, typical nodes generate around 4 GB/month of measurement data, while busier nodes can reach 20 GB/month or more.
 - Have at least four 2 GHz CPUs with 4GB RAM (Intel class).  More is better, especially at a busy site.
 - They can be either physical or virtual machines but should not have significant shared workloads on the underlying hardware.
 - Must run some reasonably up-to-date version of Linux that supports the tcp_bbr kernel module and Docker.
