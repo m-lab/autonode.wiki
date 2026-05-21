@@ -47,6 +47,24 @@ installed](https://docs.docker.com/engine/install/). The root of the repository 
 [the Docker Compose configuration
 file](https://github.com/m-lab/autonode/blob/main/docker-compose.yml), which is named *docker-compose.yml*.
 
+### Configure Docker logging
+
+Docker's default logging driver (`json-file`) does not rotate logs, and the containers in this stack generate a significant volume of log output. To prevent logs from filling up your disk over time, configure Docker to use the `local` logging driver, which rotates logs automatically. Add the following to `/etc/docker/daemon.json` (create the file if it doesn't exist):
+
+```json
+{
+  "log-driver": "local"
+}
+```
+
+Then restart the Docker daemon:
+
+```shell
+sudo systemctl restart docker
+```
+
+### Configure environment variables
+
 The Docker Compose file should *not* be modified. Any required, user-configurable
 settings should be set in [the environment variable
 file](https://github.com/m-lab/autonode/blob/main/env), named simply *env*. The *env* file is
