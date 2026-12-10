@@ -1,5 +1,10 @@
 # Setting up a host-managed server
 
+> **Note:** M-Lab now distributes the node software as a Debian package,
+> `mlab-node`. To set up a new node, see the
+> [BYOS overview](https://www.measurementlab.net/kb/byos-overview/).
+> This page documents the older Docker Compose setup.
+
 ## Register with M-Lab
 
 The first step in becoming an M-Lab site host is to complete the [Infrastructure Contribution Form](https://docs.google.com/forms/d/e/1FAIpQLSejtmZJrW8BPuuhjG4FlGm0fFmN3cW6onvLsCxkd3UnECVd9Q/viewform?usp=dialog), which includes agreeing to [M-Lab’s Acceptable Use Policy](https://www.measurementlab.net/aup/), [Privacy Policy](https://www.measurementlab.net/privacy/), and the Technical Requirements listed below.
@@ -19,9 +24,9 @@ In order to maintain the highest data quality we require all measurement servers
 - One static IPv4 and one static IPv6 address.  The IPv6 address can be waived in  rare regions where IPv6 is not adequately deployed.
 - A 10 GB/s uplink, unless the local infrastructure does not generally support it, in which case the uplink should be at least twice as fast as readily available consumer grade connections or 1 Gb/s, whichever is faster.  (e.g. if there are 1 Gb/s consumer grade connections, the server should have at least 2 Gb/s.)
 - The server can be behind a firewall, but must have the following ports open:
-  - 80 (unecrypted NDT tests)
+  - 80 (unencrypted NDT tests)
   - 443 (encrypted NDT tests)
-  - 9990-9999 (monitoring)
+  - 9990-9995 (monitoring)
 
 ## Operational Requirements
 In order to assure the ongoing data quality we require all host organizations to:
@@ -76,27 +81,32 @@ values they should have:
 * **API_KEY**: the API key that M-Lab provides you after you register.
 * **IATA**: the 3-character [IATA
   code](https://www.iata.org/en/publications/directories/code-search/) of the
-  nearest airport. If the nearest airport doesn't have an IATA code, then find
-  the nearest one that does. M-Lab will work with you on the proper value for
+  nearest airport, in lowercase. If the nearest airport doesn't have an IATA
+  code, then find the nearest one that does. The IATA code must exist in
+  [this database](https://github.com/ip2location/ip2location-iata-icao/).
+  The `env` file explains how to look up a code from your server's latitude
+  and longitude. M-Lab will work with you on the proper value for
   this variable.
 * **PROBABILITY**: this is the probability that M-Lab's load balancing service
   ([Locate Service](https://github.com/m-lab/locate)) will send a test to your
   server. The M-Lab platform gets many millions of tests per day. Depending on
   where your server is located, its resources, and the speed of the machine's
-  uplink, the test volume could possible overwhelm the machine and/or your
+  uplink, the test volume could possibly overwhelm the machine and/or your
   network. You can modify this to suit your needs, either increasing or
-  decreasing the traffic load as necessary.   This is the preffered mechanism for regulating server load.
+  decreasing the traffic load as necessary.   This is the preferred mechanism for regulating server load.
 
 * **INTERFACE_NAME**: the NDT server needs to know the name of the primary network
   interface on the machine (e.g., eth0, enp114s0, etc.)
-* **UPLINK**: the speed of the machine's connection to the Internet. 
-* **INTERFACE_MAXRATE**: when the bitrate on the interface exceeds this value the NDT server will start refusing connections.  INTERFACE_MAXRATE is intended to limit the load during flash crowds to prevent the server from saturating its own uplink which would result in inaccurate measurements of other portions of the path.  In the absence of other nearby network bottlenecks the recommended value is 70% of the uplink capacity.   You may set it lower, for example to limit serving costs, but if you do so, please adjust the probability down to avoid sending unnecessary errors to users.
+* **UPLINK**: the speed of the machine's connection to the Internet, expressed
+  as an integer followed by "g" (Gb/s), e.g., `1g`, `10g`. The minimum is `1g`;
+  `10g` or greater is recommended.
+* **INTERFACE_MAXRATE**: when the bitrate on the interface exceeds this value the NDT server will start refusing connections.  INTERFACE_MAXRATE is intended to limit the load during flash crowds to prevent the server from saturating its own uplink which would result in inaccurate measurements of other portions of the path.  In the absence of other nearby network bottlenecks the recommended value is 40% of the uplink capacity with `UPLINK=1g` (`400000000`) and 70% with `UPLINK=10g` (`7000000000`). The value is expressed in bits/second.   You may set it lower, for example to limit serving costs, but if you do so, please adjust the probability down to avoid sending unnecessary errors to users.
 
 * **IPV4**: the public IPv4 address of the primary network interface.
 * **IPV6**: the public IPv6 address of the primary network interface.
 * **TYPE**: the type of the machine, either "physical" or "virtual".
 
-Once you have filled in values for all of the environment variable is the env
+Once you have filled in values for all of the environment variables in the env
 file, these steps should be performed:
 
 ```shell
@@ -135,7 +145,7 @@ the Autojoin API. The name will follow this pattern:
 ndt-<IATA><ASN>-<IPv4 HEX>.<ORGANIZATION>.autojoin.measurement-lab.org
 ```
 
-* IATA: the 3-letter IATA code specified in the Docker Compose file
+* IATA: the 3-letter IATA code specified in the env file
 * ASN: the AS number of the IPv4 address of the machine (automatically
   determined using [CAIDA Routeviews
   data](https://www.caida.org/catalog/datasets/routeviews-prefix2as/))
@@ -165,8 +175,35 @@ Of those metrics, you are probably only interested in those from ndt-server and 
 60 * sum(rate(ndt7_client_test_results_total{result!="error-without-rate"}[5m]))
 ```
 
-node_exporter metrics allow you to monitor resource usage on your machine (e.g., CPU, memory, disk, etc.). There a many very good tutorials on the Web about how to set up Prometheus to scrape metrics, and how to visualize those using [Grafana](https://grafana.com/).
+node_exporter metrics allow you to monitor resource usage on your machine (e.g., CPU, memory, disk, etc.). There are many very good tutorials on the Web about how to set up Prometheus to scrape metrics, and how to visualize those using [Grafana](https://grafana.com/).
  
+# Troubleshooting
+
+## The register-node service stops working
+
+The register-node service keeps your node registered with M-Lab. If it stops
+communicating with M-Lab, save its logs and restart the stack:
+
+```
+docker compose --profile ndt logs register-node > register-node-logs.txt 2>&1
+docker compose --profile ndt --env-file env down
+docker compose --profile ndt --env-file env up -d
+```
+
+If the issue persists, send the logs to M-Lab.
+
+## The node runs but is unreachable
+
+A common cause is that `IPV4` in the `env` file does not match the server's
+actual public IPv4 address: DNS records point to the address in the `env`
+file, so clients cannot reach the server. Set `IPV4` to the correct address
+and restart the stack:
+
+```
+docker compose --profile ndt --env-file env down
+docker compose --profile ndt --env-file env up -d
+```
+
 # Calibration
 
 M-Lab will monitor server resource consumption and evidence of accuracy problems with the data. We may ask you to make configuration changes or other improvements. If your results are deemed inaccurate we reserve the right to minimize your test volume to protect M-Lab’s overall data quality.
