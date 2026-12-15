@@ -1,9 +1,13 @@
 # Setting up a host-managed server
 
 > **Note:** M-Lab now distributes the node software as a Debian package,
-> `mlab-node`. To set up a new node, see the
-> [BYOS overview](https://www.measurementlab.net/kb/byos-overview/).
-> This page documents the older Docker Compose setup.
+> `mlab-node`. This page documents the older Docker Compose setup.
+>
+> - **To set up a new node**, see the
+>   [BYOS overview](https://www.measurementlab.net/kb/byos-overview/).
+>
+> - **To migrate a node that runs this Docker Compose setup** to the
+>   package, see [migrating from Docker Compose](https://github.com/m-lab/byos-debian/blob/main/docs/operator/migrating.md).
 
 ## Register with M-Lab
 
